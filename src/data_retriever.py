@@ -1,36 +1,44 @@
-# src/data_retriever.py
 """
-Module pour la récupération des données d'exoplanètes depuis l'API NASA Exoplanet Archive.
-Gère l'interrogation de l'API et la sauvegarde des données résultantes.
+data_retriever.py - Récupération et sauvegarde des données d'exoplanètes depuis l'API NASA.
 """
 
 import os
+import logging
 from io import StringIO
-
 import requests
 import pandas as pd
 
+logging.basicConfig(level=logging.INFO, format="%(levelname)s - %(message)s")
+logger = logging.getLogger(__name__)
+
+
 class NASAExoplanetAPI:
-    """
-    Classe pour interagir avec l'API NASA Exoplanet Archive.
-    Gère la récupération des données des planètes et de leurs étoiles hôtes.
-    """
+    """Classe d'accès à l'API NASA Exoplanet Archive pour récupérer des données exoplanétaires."""
+
     BASE_URL = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
 
-    def _make_request(self, query: str, output_format: str = "json") -> pd.DataFrame | list | None:
+    def __repr__(self) -> str:
+        """Retourne une représentation texte de l'objet NASAExoplanetAPI."""
+        return f"<NASAExoplanetAPI base_url={self.BASE_URL}>"
+
+    def _make_request(
+        self,
+        query: str,
+        output_format: str = "json"
+    ) -> pd.DataFrame | list[dict[str, any]] | None:
+        """Envoie une requête TAP à l'API NASA et retourne les données au format demandé.
+
+        Args:
+            query (str): Requête ADQL TAP.
+            output_format (str): Format de sortie ("csv" ou "json").
+
+        Returns:
+            pd.DataFrame | list[dict] | None: Données retournées ou None en cas d'erreur.
         """
-        Effectue une requête à l'API de la NASA Exoplanet Archive.
-        :param query: La requête TAP (Table Access Protocol).
-        :param output_format: Le format de retour ('json' ou 'csv').
-        :return: DataFrame pandas pour CSV, liste de dict pour JSON, ou None en cas d'erreur.
-        """
-        params = {
-            "query": query,
-            "format": output_format
-        }
-        
+        params = {"query": query, "format": output_format}
+
         try:
-            print(f"DEBUG: Requête API : {query.strip()}")
+            logger.info("Requête API en cours : %s", query.strip())
             response = requests.get(self.BASE_URL, params=params, timeout=30)
             response.raise_for_status()
 
@@ -38,84 +46,63 @@ class NASAExoplanetAPI:
                 return response.json()
             if output_format == "csv":
                 return pd.read_csv(StringIO(response.text))
-            
-            print(f"Erreur: Format de retour non supporté: {output_format}")
+
+            logger.error("Format de retour non supporté : %s", output_format)
             return None
 
         except requests.exceptions.RequestException as exc:
-            print(f"Erreur lors de la requête API: {exc}")
+            logger.error("Erreur lors de la requête API : %s", exc)
             return None
-
 
     def get_trappist1_planets_data(self) -> pd.DataFrame | None:
+        """Filtre et retourne les données des planètes TRAPPIST-1 e, f, g sous forme de DataFrame.
+
+        Returns:
+            pd.DataFrame | None: Données filtrées ou None si erreur ou résultat vide.
         """
-        Récupère les données des planètes du système TRAPPIST-1 (e, f, g) et de leur étoile.
-        Utilise la table 'ps' (Planetary Systems) et des noms de colonnes vérifiés.
-        """
-        
-        # Requête ADQL sur une seule ligne, comme recommandé par les "Best Practices" de l'API.
-        # Inclut toutes les colonnes utiles demandées par le projet : nom, hostname, distance,
-        # température étoile, rayon, masse, période, température équilibre.
-        # Le filtre 'default_flag=1' est inclus pour obtenir les solutions par défaut.
-        query = ("SELECT pl_name, hostname, sy_dist, st_teff, pl_rade, pl_masse, "
-                 "pl_orbper, pl_eqt, st_rad FROM ps WHERE hostname='TRAPPIST-1' "
-                 "AND default_flag=1") # Ligne coupée et st_rad ajouté ici
-        
+        query = (
+            "SELECT pl_name, hostname, sy_dist, st_teff, pl_rade, pl_masse, "
+            "pl_orbper, pl_eqt, st_rad FROM ps WHERE hostname='TRAPPIST-1' AND default_flag=1"
+        )
+
         data_df = self._make_request(query=query, output_format="csv")
-        
         if data_df is None or data_df.empty:
-            print("\nÉchec: Aucune donnée n'a été récupérée pour le système TRAPPIST-1 "
-                  "ou le DataFrame est vide.")
+            logger.error("Aucune donnée récupérée ou DataFrame vide.")
             return None
 
-        print("\n--- DEBUG: Données brutes de TRAPPIST-1 avec la requête corrigée ---")
-        print(data_df.to_string())
-        
-        target_planets_names = ['TRAPPIST-1 e', 'TRAPPIST-1 f', 'TRAPPIST-1 g']
-        filtered_df = data_df[data_df['pl_name'].isin(target_planets_names)].copy() 
-        
+        target_planets = ['TRAPPIST-1 e', 'TRAPPIST-1 f', 'TRAPPIST-1 g']
+        filtered_df = data_df[data_df['pl_name'].isin(target_planets)].copy()
+
         if not filtered_df.empty:
-            print(f"\nSuccès: {len(filtered_df)} planètes du système TRAPPIST-1 "
-                  f"(e, f, g) récupérées.")
-            
+            logger.info("%d planètes récupérées : %s",
+                        len(filtered_df), ", ".join(filtered_df['pl_name']))
+
             numerical_cols = ['sy_dist', 'st_teff', 'pl_rade', 'pl_masse',
-                              'pl_orbper', 'pl_eqt', 'st_rad'] # st_rad ajouté ici
+                              'pl_orbper', 'pl_eqt', 'st_rad']
             for col in numerical_cols:
                 if col in filtered_df.columns:
-                    filtered_df[col] = pd.to_numeric(filtered_df[col], errors='coerce') 
-            
+                    filtered_df[col] = pd.to_numeric(filtered_df[col], errors='coerce')
+
             return filtered_df
-        
-        print("\nAvertissement: Les planètes TRAPPIST-1 e, f, g n'ont pas été trouvées "
-              "dans les données filtrées.")
-        print("Planètes trouvées pour TRAPPIST-1 dans les données brutes "
-              "(si d'autres planètes ou paramètres existent) :")
-        if 'pl_name' in data_df.columns:
-            print(data_df['pl_name'].unique())
+
+        logger.warning("Les planètes cibles n'ont pas été trouvées dans les données récupérées.")
         return None
 
-# La fonction save_data_to_file est mutualisée. Gardée ici.
+
 def save_data_to_file(data: pd.DataFrame, filename: str, output_format: str = "json"):
-    """
-    Sauvegarde un DataFrame pandas dans un fichier JSON ou CSV.
-    Crée le répertoire 'data/' s'il n'existe pas.
-    :param data: Le DataFrame à sauvegarder.
-    :param filename: Le nom du fichier de sortie.
-    :param output_format: Le format de sortie ('json' ou 'csv').
+    """Sauvegarde un DataFrame dans un fichier JSON ou CSV, dans le dossier 'data/'.
+
+    Args:
+        data (pd.DataFrame): Données à sauvegarder.
+        filename (str): Nom du fichier de sortie.
+        output_format (str): 'json' ou 'csv'.
     """
     if data is None or data.empty:
-        print("Aucune donnée à sauvegarder car le DataFrame est vide ou None.")
+        logger.warning("Aucune donnée à sauvegarder.")
         return
 
     output_dir = "data"
-    if not os.path.exists(output_dir):
-        try:
-            os.makedirs(output_dir)
-            print(f"Répertoire '{output_dir}/' créé.")
-        except OSError as exc:
-            print(f"Erreur lors de la création du répertoire '{output_dir}/': {exc}")
-            return
-    
+    os.makedirs(output_dir, exist_ok=True)
     filepath = os.path.join(output_dir, filename)
 
     try:
@@ -124,31 +111,24 @@ def save_data_to_file(data: pd.DataFrame, filename: str, output_format: str = "j
         elif output_format == "csv":
             data.to_csv(filepath, index=False)
         else:
-            print(f"Erreur: Format de sauvegarde non supporté: {output_format}")
+            logger.error("Format de sauvegarde non supporté : %s", output_format)
             return
-        
-        print(f"Données sauvegardées avec succès dans '{filepath}' "
-              f"(format: {output_format}).")
-    except IOError as exc:
-        print(f"Erreur d'E/S lors de la sauvegarde du fichier '{filepath}': {exc}")
-    except Exception as exc:
-        print(f"Erreur inattendue lors de la sauvegarde du fichier '{filepath}': {exc}")
+
+        logger.info("Données sauvegardées dans '%s' (format: %s)", filepath, output_format)
+
+    except (OSError, IOError) as exc:
+        logger.error("Erreur lors de la sauvegarde du fichier '%s' : %s", filepath, exc)
 
 
 if __name__ == "__main__":
-    print("Début de l'Étape 1: Récupération des données exoplanétaires")
+    logger.info("Début de l'étape 1 : récupération des données TRAPPIST-1")
     api_client = NASAExoplanetAPI()
-    
-    trappist1_planets_df = api_client.get_trappist1_planets_data()
-    
-    if trappist1_planets_df is not None:
-        print("\n--- Aperçu des données TRAPPIST-1 récupérées (premières lignes) ---")
-        print(trappist1_planets_df.head().to_string())
+    df = api_client.get_trappist1_planets_data()
 
-        print("\n--- Sauvegarde des données ---")
-        save_data_to_file(trappist1_planets_df, "trappist1_planets.json", output_format="json")
-        save_data_to_file(trappist1_planets_df, "trappist1_planets.csv", output_format="csv")
+    if df is not None:
+        save_data_to_file(df, "trappist1_planets.json", "json")
+        save_data_to_file(df, "trappist1_planets.csv", "csv")
     else:
-        print("\nÉtape 1 terminée avec des problèmes : Impossible de récupérer les données des planètes TRAPPIST-1.")
+        logger.error("Impossible de continuer, données non récupérées.")
 
-    print("\nFin de l'Étape 1.")
+    logger.info("Fin de l'étape 1.")
