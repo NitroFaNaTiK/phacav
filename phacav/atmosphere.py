@@ -82,10 +82,3 @@ def export_quiver_map(
     fig.savefig(output, dpi=100)
     plt.close(fig)
     print(f"✅ {output} généré")
-
-if __name__ == "__main__":
-    print("💨 Génération de la carte des vents vectorielle")
-    planet = load_planet_data(JSON_PATH)
-    global_temp = compute_global_temperature(planet["st_teff"], planet["st_rad"])
-    u_matrix, v_matrix = compute_zonal_wind_field()
-    export_quiver_map(u_matrix, v_matrix)

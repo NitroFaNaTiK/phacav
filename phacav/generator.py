@@ -53,15 +53,3 @@ def generate_cloud_map(width: int = WIDTH, height: int = HEIGHT) -> Image.Image:
             img_array[y][x] = brightness
 
     return Image.fromarray(img_array.astype(np.uint8), "L")
-
-
-if __name__ == "__main__":
-    print("🏔 Génération de l'altitude...")
-    alt = generate_altitude_map()
-    alt.save("data/altitude_map.png")
-    print("✅ altitude_map.png générée")
-
-    print("☁️ Génération des nuages...")
-    clouds = generate_cloud_map()
-    clouds.save("data/cloud_map.png")
-    print("✅ cloud_map.png générée")

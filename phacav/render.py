@@ -72,12 +72,3 @@ def apply_texture_with_relief(
 
     print("👁 Affichage...")
     plotter.show()
-
-
-if __name__ == "__main__":
-    apply_texture_with_relief(
-        temp_path="data/temp_texture.png",
-        altitude_path="data/altitude_map.png",
-        cloud_path="data/cloud_map.png",
-        wind_path="data/wind_quiver_map.png"
-    )

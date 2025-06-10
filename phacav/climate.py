@@ -94,31 +94,3 @@ def generate_thermal_texture(
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     Image.fromarray(img_arr).save(output_path)
     print(f"✅ {output_path} générée")
-
-
-if __name__ == "__main__":
-    # 1) Lecture données
-    planet = load_planet_data("data/trappist1_planets.json")
-
-    t_star = planet["st_teff"]
-    r_star = planet["st_rad"]
-
-    # 2) Calcul physique
-    print("🔆 Calcul de la luminosité de l’étoile")
-    luminosity = compute_star_luminosity(t_star, r_star)
-
-    print("🌍 Calcul de la température globale")
-    global_temp = compute_global_temperature(luminosity, ALBEDO_DEFAULT, DISTANCE_M)
-    print(f"🌡️  Tglob ≈ {global_temp:.2f} K")
-
-    # 3) Profil zonal
-    print("🌐 Calcul du profil de latitude")
-    zonal_profile = compute_zonal_profile(global_temp)
-
-    # 4) Courbe 2D
-    print("🖼️ Génération de la courbe température vs latitude")
-    plot_latitudinal_temperature(np.linspace(-90, 90, RESOLUTION), zonal_profile)
-
-    # 5) Texture plate
-    print("🌈 Génération de la texture thermique plate")
-    generate_thermal_texture(zonal_profile)

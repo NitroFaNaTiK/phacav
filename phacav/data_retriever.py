@@ -118,17 +118,3 @@ def save_data_to_file(data: pd.DataFrame, filename: str, output_format: str = "j
 
     except (OSError, IOError) as exc:
         logger.error("Erreur lors de la sauvegarde du fichier '%s' : %s", filepath, exc)
-
-
-if __name__ == "__main__":
-    logger.info("Début de l'étape 1 : récupération des données TRAPPIST-1")
-    api_client = NASAExoplanetAPI()
-    df = api_client.get_trappist1_planets_data()
-
-    if df is not None:
-        save_data_to_file(df, "trappist1_planets.json", "json")
-        save_data_to_file(df, "trappist1_planets.csv", "csv")
-    else:
-        logger.error("Impossible de continuer, données non récupérées.")
-
-    logger.info("Fin de l'étape 1.")
