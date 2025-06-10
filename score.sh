@@ -6,7 +6,6 @@
 ###
 ###  Usage : ./score.sh [file]
 ###  If there is no file argument, the scorer will find recurcively all .py files
-source ./init_ci.sh
 # Stop on error
 set -e
 
