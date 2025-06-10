@@ -1,0 +1,15 @@
+[tool.poetry]
+name = "phacav"
+version = "0.1.0"
+description = "Simulation procédurale d’une planète habitable à partir de données d’exoplanètes (projet PHACAV – ESIEA)"
+authors = ["Roman Fernandez <rfernandez@et.esiea.fr>"]
+readme = "README.md"
+packages = [{include = "phacav"}]
+
+[tool.poetry.dependencies]
+python = ">=3.13"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+  
