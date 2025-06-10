@@ -1,0 +1,298 @@
+[
+  {
+    "pl_name":"TRAPPIST-1 c",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2550.0,
+    "st_rad":0.117,
+    "st_mass":0.08,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 d",
+    "hostname":"TRAPPIST-1",
+    "st_teff":null,
+    "st_rad":null,
+    "st_mass":0.089,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 b",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2520.0,
+    "st_rad":0.1234,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 b",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2550.0,
+    "st_rad":0.117,
+    "st_mass":0.08,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 h",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2566.0,
+    "st_rad":0.1192,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 h",
+    "hostname":"TRAPPIST-1",
+    "st_teff":null,
+    "st_rad":null,
+    "st_mass":0.089,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 h",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2559.0,
+    "st_rad":0.117,
+    "st_mass":0.0802,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 f",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2559.0,
+    "st_rad":0.117,
+    "st_mass":0.0802,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 e",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2520.0,
+    "st_rad":0.1234,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 d",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2520.0,
+    "st_rad":0.1234,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 e",
+    "hostname":"TRAPPIST-1",
+    "st_teff":null,
+    "st_rad":null,
+    "st_mass":null,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 f",
+    "hostname":"TRAPPIST-1",
+    "st_teff":null,
+    "st_rad":null,
+    "st_mass":null,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 b",
+    "hostname":"TRAPPIST-1",
+    "st_teff":5780.0,
+    "st_rad":0.114827,
+    "st_mass":null,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 b",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2566.0,
+    "st_rad":0.1192,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 g",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2566.0,
+    "st_rad":0.1192,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 h",
+    "hostname":"TRAPPIST-1",
+    "st_teff":null,
+    "st_rad":0.114827,
+    "st_mass":0.090778,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 f",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2520.0,
+    "st_rad":0.1234,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 g",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2520.0,
+    "st_rad":0.1234,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 c",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2566.0,
+    "st_rad":0.1192,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 c",
+    "hostname":"TRAPPIST-1",
+    "st_teff":null,
+    "st_rad":null,
+    "st_mass":0.089,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 b",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2559.0,
+    "st_rad":0.117,
+    "st_mass":0.0802,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 d",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2566.0,
+    "st_rad":0.1192,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 g",
+    "hostname":"TRAPPIST-1",
+    "st_teff":null,
+    "st_rad":null,
+    "st_mass":0.089,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 h",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2520.0,
+    "st_rad":0.1234,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 f",
+    "hostname":"TRAPPIST-1",
+    "st_teff":null,
+    "st_rad":null,
+    "st_mass":0.089,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 e",
+    "hostname":"TRAPPIST-1",
+    "st_teff":null,
+    "st_rad":null,
+    "st_mass":0.089,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 b",
+    "hostname":"TRAPPIST-1",
+    "st_teff":null,
+    "st_rad":null,
+    "st_mass":null,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 c",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2520.0,
+    "st_rad":0.1234,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 b",
+    "hostname":"TRAPPIST-1",
+    "st_teff":null,
+    "st_rad":0.114827,
+    "st_mass":0.090778,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 e",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2559.0,
+    "st_rad":0.117,
+    "st_mass":0.0802,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 e",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2566.0,
+    "st_rad":0.1192,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 c",
+    "hostname":"TRAPPIST-1",
+    "st_teff":null,
+    "st_rad":0.114827,
+    "st_mass":0.090778,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 f",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2566.0,
+    "st_rad":0.1192,
+    "st_mass":0.0898,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 b",
+    "hostname":"TRAPPIST-1",
+    "st_teff":null,
+    "st_rad":null,
+    "st_mass":0.089,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 c",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2559.0,
+    "st_rad":0.117,
+    "st_mass":0.0802,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 g",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2559.0,
+    "st_rad":0.117,
+    "st_mass":0.0802,
+    "sy_dist":null
+  },
+  {
+    "pl_name":"TRAPPIST-1 d",
+    "hostname":"TRAPPIST-1",
+    "st_teff":2559.0,
+    "st_rad":0.117,
+    "st_mass":0.0802,
+    "sy_dist":null
+  }
+]
