@@ -1,0 +1,43 @@
+# .gitignore
+
+# Environnements virtuels (Poetry, venv)
+.venv/
+venv/
+__pypackages__/
+
+# Dossiers de build Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Fichiers Python compilés
+__pycache__/
+*.pyc
+*.pyd
+*.so
+
+# Données générées par le projet (Étape 1, Étape 2, Étape 3, etc.)
+data/
+output.txt # Fichier généré par score.sh
+
+# Artefacts GitLab CI/CD
+public/
+.gitlab-ci/
+
+# Fichiers de configuration spécifiques à l'IDE (VS Code)
+.vscode/
+
+# Fichiers de cache et journaux
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.history/
+*.log
+*.sqlite3
+
+# Fichiers temporaires ou spécifiques à l'OS
+*.tmp
+*.bak
+.DS_Store # macOS
+Thumbs.db # Windows
