@@ -1,15 +1,21 @@
+# pyproject.toml
 [tool.poetry]
 name = "phacav"
 version = "0.1.0"
 description = "Simulation procédurale d’une planète habitable à partir de données d’exoplanètes (projet PHACAV – ESIEA)"
-authors = ["Roman Fernandez <rfernandez@et.esiea.fr>"]
+authors = ["Roman Fernandez <rfernandez@et.esiea.fr>"] # Mettez votre nom et email ici
 readme = "README.md"
-packages = [{include = "phacav"}]
+packages = [{include = "src"}] # Indique à Poetry que votre code est dans le dossier 'src'
 
 [tool.poetry.dependencies]
-python = ">=3.13"
+python = ">=3.10,<3.14" # Garde cette version pour une compatibilité large
+requests = "^2.31.0"
+pandas = "^2.2.2"
+
+[tool.poetry.group.dev.dependencies]
+pylint = "^3.2.2"    # Pour l'analyse de code (qualité)
+pytest = "^8.2.2"    # Pour les tests unitaires (recommandé par le projet)
 
 [build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
+requires = ["poetry-core>=1.0.0"]
 build-backend = "poetry.core.masonry.api"
-  
