@@ -1,96 +1,71 @@
 """
-Étape 3 & 7 – Calcul zonal de la température et génération de la texture thermique
+climate.py – Modélisation du climat d’une planète à partir de ses données stellaires.
 """
-
-import json
-import os
 
 import numpy as np
 import matplotlib.pyplot as plt
-import matplotlib.cm as cm
+from matplotlib import cm
 from PIL import Image
 
 # Constantes physiques
+ALBEDO_DEFAULT = 0.306
+DISTANCE_M = 0.0293 * 1.496e11  # distance moyenne TRAPPIST-1e (ua → m)
+HEIGHT = 512
+WIDTH = 1024
+RESOLUTION = 512
 STEFAN_BOLTZMANN = 5.67e-8
-SOLAR_RADIUS    = 6.96e8
-ALBEDO_DEFAULT  = 0.306
-RESOLUTION      = 512
-DISTANCE_M      = 0.0293 * 1.496e11  # 0.0293 AU en mètres
-TEXTURE_WIDTH   = 1024
-
-
-def load_planet_data(json_path: str, planet_name: str = "TRAPPIST-1 e") -> dict:
-    """Charge les infos d'une planète depuis un fichier JSON."""
-    with open(json_path, encoding="utf-8") as f:
-        dataset = json.load(f)
-    for entry in dataset:
-        if entry["pl_name"] == planet_name:
-            return entry
-    raise ValueError(f"Planète {planet_name} introuvable.")
+SOLAR_RADIUS = 6.96e8
 
 
 def compute_star_luminosity(temp_k: float, radius_solar: float) -> float:
-    """Calcul de la luminosité L = 4πR²σT⁴."""
+    """Calcule la luminosité stellaire en watts."""
     radius_m = radius_solar * SOLAR_RADIUS
     return 4 * np.pi * radius_m**2 * STEFAN_BOLTZMANN * temp_k**4
 
 
 def compute_global_temperature(
-    luminosity_input: float,
-    albedo: float,
-    distance_m: float
+    luminosity_watt: float,
+    albedo: float = ALBEDO_DEFAULT,
+    distance_m: float = DISTANCE_M
 ) -> float:
-    """Retourne la température globale Tglob selon la formule simplifiée."""
-    numerator = luminosity_input * (1 - albedo)
+    """Calcule la température globale moyenne de la planète (en Kelvin)."""
+    numerator = luminosity_watt * (1 - albedo)
     denominator = 16 * np.pi * STEFAN_BOLTZMANN * distance_m**2
     return (numerator / denominator) ** 0.25
 
 
-def compute_zonal_profile(
-    global_temp_input: float,
-    resolution: int = RESOLUTION
-) -> np.ndarray:
-    """Retourne un profil 1D T(lat) = Tglob·cos²(lat)."""
+def compute_zonal_profile(global_temp: float, resolution: int = RESOLUTION) -> np.ndarray:
+    """
+    Génère un profil zonal de température en fonction de la latitude.
+    La température maximale est à l'équateur, minimale aux pôles.
+    """
     latitudes = np.linspace(-90, 90, resolution)
-    return global_temp_input * (np.cos(np.radians(latitudes))) ** 2
+    return global_temp * (np.cos(np.radians(latitudes))) ** 2
 
 
-def plot_latitudinal_temperature(
-    latitudes: np.ndarray,
-    zonal_profile_data: np.ndarray,
-    output: str = "data/temp_latitude_curve.png"
-):
-    """Affiche et sauvegarde la courbe température vs latitude."""
-    plt.figure(figsize=(10, 4))
-    plt.plot(latitudes, zonal_profile_data, color="orange")
-    plt.title("Température par latitude (modèle zonal)")
+def plot_latitudinal_temperature(latitudes: np.ndarray, temps: np.ndarray):
+    """Trace la courbe de température en fonction de la latitude."""
+    plt.figure(figsize=(8, 4))
+    plt.plot(latitudes, temps, label="Profil thermique")
     plt.xlabel("Latitude (°)")
     plt.ylabel("Température (K)")
+    plt.title("Profil thermique latitudinal")
     plt.grid(True)
-    plt.tight_layout()
-    os.makedirs(os.path.dirname(output), exist_ok=True)
-    plt.savefig(output)
+    plt.legend()
+    plt.savefig("data/temp_latitude_curve.png")
     plt.close()
-    print(f"✅ {output} générée")
+    print("✅ data/temp_latitude_curve.png générée")
 
 
 def generate_thermal_texture(
-    profile_local: np.ndarray,
-    width: int = TEXTURE_WIDTH,
+    temps: np.ndarray,
+    width: int = WIDTH,
     output_path: str = "data/temp_texture.png"
 ):
-    """
-    Génère une texture thermique réaliste (width×RESOLUTION) à partir
-    du profil zonal : pôles froids (bleu) → équateur chaud (rouge).
-    """
-    # normaliser en [0,1]
-    norm = (profile_local - profile_local.min()) / (profile_local.max() - profile_local.min())
-    cmap = cm.get_cmap("coolwarm")
+    """Génère une texture thermique 2D à partir du profil zonal (vertical)"""
+    norm = (temps - temps.min()) / (temps.max() - temps.min())
+    cmap = cm.get_cmap("inferno")
     colors = (cmap(norm)[:, :3] * 255).astype(np.uint8)
-
-    # répéter chaque ligne pour la largeur
-    img_arr = np.repeat(colors[np.newaxis, :, :], width, axis=0).transpose(1, 0, 2)
-
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    Image.fromarray(img_arr).save(output_path)
+    texture = np.repeat(colors[np.newaxis, :, :], width, axis=0).transpose(1, 0, 2)
+    Image.fromarray(texture).save(output_path)
     print(f"✅ {output_path} générée")

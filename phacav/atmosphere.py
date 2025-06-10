@@ -1,35 +1,13 @@
 """
-Étape 5 – Simulation atmosphérique (vents, cellules de convection)
-Génère une carte vectorielle des vents (quiver) à partir d'un modèle zonal.
+atmosphere.py – Simulation des vents zonaux et export en carte vectorielle (quiver map)
 """
 
-import json
 import numpy as np
 import matplotlib.pyplot as plt
 
 # Dimensions de la carte
 WIDTH = 1024
 HEIGHT = 512
-JSON_PATH = "data/trappist1_planets.json"
-
-def load_planet_data(json_path: str, planet_name: str = "TRAPPIST-1 e") -> dict:
-    """Charge les données d'une planète depuis un fichier JSON."""
-    with open(json_path, encoding="utf-8") as f:
-        dataset = json.load(f)
-    for entry in dataset:
-        if entry["pl_name"] == planet_name:
-            return entry
-    raise ValueError(f"Planète {planet_name} introuvable.")
-
-
-def compute_global_temperature(temp_k: float, radius_solar: float) -> float:
-    """Calcule la température globale moyenne de la planète."""
-    sigma = 5.67e-8
-    radius_m = radius_solar * 6.96e8
-    luminosity = 4 * np.pi * radius_m**2 * sigma * temp_k**4
-    albedo = 0.306
-    distance_m = 0.0293 * 1.496e11
-    return (luminosity * (1 - albedo) / (16 * np.pi * sigma * distance_m**2))**0.25
 
 
 def compute_zonal_wind_field(height: int = HEIGHT) -> tuple[np.ndarray, np.ndarray]:
@@ -45,13 +23,14 @@ def compute_zonal_wind_field(height: int = HEIGHT) -> tuple[np.ndarray, np.ndarr
             direction = -1.0
         else:
             direction = 1.0
-        intensity = np.cos(np.radians(abs(lat)))**2
+        intensity = np.cos(np.radians(abs(lat))) ** 2
         u_field[idx, 0] = direction * intensity
         v_field[idx, 0] = 0.0
 
     u_full = np.repeat(u_field, WIDTH, axis=1)
     v_full = np.repeat(v_field, WIDTH, axis=1)
     return u_full, v_full
+
 
 def export_quiver_map(
     u_field: np.ndarray,
@@ -60,7 +39,7 @@ def export_quiver_map(
     output: str = "data/wind_quiver_map.png"
 ):
     """Trace un quiver (flèches) et enregistre l'image sans axes."""
-    fig = plt.figure(frameon=False, figsize=(WIDTH/100, HEIGHT/100), dpi=100)
+    fig = plt.figure(frameon=False, figsize=(WIDTH / 100, HEIGHT / 100), dpi=100)
     ax = fig.add_axes([0, 0, 1, 1], frameon=False)
     ax.set_xlim(0, WIDTH)
     ax.set_ylim(0, HEIGHT)

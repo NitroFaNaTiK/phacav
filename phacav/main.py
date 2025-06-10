@@ -10,13 +10,14 @@ main.py – Orchestrateur des étapes impaires du pipeline PHACAV
 """
 
 import os
+import sys
 import logging
 import numpy as np
 
 from phacav.data_retriever import NASAExoplanetAPI, save_data_to_file
 from phacav.generator import generate_altitude_map, generate_cloud_map
+from phacav.utils import load_planet_data
 from phacav.climate import (
-    load_planet_data,
     compute_star_luminosity,
     compute_global_temperature,
     compute_zonal_profile,
@@ -26,6 +27,7 @@ from phacav.climate import (
     DISTANCE_M,
     RESOLUTION,
 )
+
 from phacav.atmosphere import compute_zonal_wind_field, export_quiver_map
 from phacav.render import apply_texture_with_relief
 
@@ -48,7 +50,7 @@ def step1_retrieve():
         logger.info("Fin de l'étape 1")
     else:
         logger.error("Impossible de continuer, données non récupérées.")
-        exit(1)
+        sys.exit(1)
 
 
 def step2_generate_maps():
