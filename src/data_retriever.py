@@ -5,7 +5,7 @@ Gère l'interrogation de l'API et la sauvegarde des données résultantes.
 """
 
 import os
-from io import StringIO # Pour lire les données CSV de la réponse HTTP
+from io import StringIO
 
 import requests
 import pandas as pd
@@ -32,21 +32,20 @@ class NASAExoplanetAPI:
         try:
             print(f"DEBUG: Requête API : {query.strip()}")
             response = requests.get(self.BASE_URL, params=params, timeout=30)
-            response.raise_for_status() # Lève une exception pour les codes d'état d'erreur HTTP (4xx ou 5xx)
+            response.raise_for_status()
 
             if output_format == "json":
                 return response.json()
             if output_format == "csv":
-                # Lire les données CSV directement dans un DataFrame pandas
                 return pd.read_csv(StringIO(response.text))
             
             print(f"Erreur: Format de retour non supporté: {output_format}")
             return None
 
-        except requests.exceptions.RequestException as e:
-            print(f"Erreur lors de la requête API: {e}")
+        except requests.exceptions.RequestException as exc:
+            print(f"Erreur lors de la requête API: {exc}")
             return None
-        # Le bloc 'except Exception' générique est supprimé ici car requests.exceptions.RequestException est déjà géré.
+
 
     def get_trappist1_planets_data(self) -> pd.DataFrame | None:
         """
@@ -58,42 +57,44 @@ class NASAExoplanetAPI:
         # Inclut toutes les colonnes utiles demandées par le projet : nom, hostname, distance,
         # température étoile, rayon, masse, période, température équilibre.
         # Le filtre 'default_flag=1' est inclus pour obtenir les solutions par défaut.
-        query = ("SELECT pl_name, hostname, sy_dist, st_teff, pl_rade, pl_masse, pl_orbper, pl_eqt "
-                 "FROM ps WHERE hostname='TRAPPIST-1' AND default_flag=1")
+        query = ("SELECT pl_name, hostname, sy_dist, st_teff, pl_rade, pl_masse, "
+                 "pl_orbper, pl_eqt, st_rad FROM ps WHERE hostname='TRAPPIST-1' "
+                 "AND default_flag=1") # Ligne coupée et st_rad ajouté ici
         
         data_df = self._make_request(query=query, output_format="csv")
         
         if data_df is None or data_df.empty:
-            print("\nÉchec: Aucune donnée n'a été récupérée pour le système TRAPPIST-1 ou le DataFrame est vide.")
+            print("\nÉchec: Aucune donnée n'a été récupérée pour le système TRAPPIST-1 "
+                  "ou le DataFrame est vide.")
             return None
 
         print("\n--- DEBUG: Données brutes de TRAPPIST-1 avec la requête corrigée ---")
         print(data_df.to_string())
         
-        # Filtrer spécifiquement pour les planètes TRAPPIST-1 e, f, g, comme demandé par le projet.
         target_planets_names = ['TRAPPIST-1 e', 'TRAPPIST-1 f', 'TRAPPIST-1 g']
-        # Utilisation de .copy() pour éviter SettingWithCopyWarning et travailler sur une copie sûre du DataFrame
         filtered_df = data_df[data_df['pl_name'].isin(target_planets_names)].copy() 
         
         if not filtered_df.empty:
-            print(f"\nSuccès: {len(filtered_df)} planètes du système TRAPPIST-1 (e, f, g) récupérées.")
+            print(f"\nSuccès: {len(filtered_df)} planètes du système TRAPPIST-1 "
+                  f"(e, f, g) récupérées.")
             
-            # Conversion des colonnes numériques au bon type, gérant les valeurs manquantes ou non-numériques.
-            numerical_cols = ['sy_dist', 'st_teff', 'pl_rade', 'pl_masse', 'pl_orbper', 'pl_eqt']
+            numerical_cols = ['sy_dist', 'st_teff', 'pl_rade', 'pl_masse',
+                              'pl_orbper', 'pl_eqt', 'st_rad'] # st_rad ajouté ici
             for col in numerical_cols:
                 if col in filtered_df.columns:
                     filtered_df[col] = pd.to_numeric(filtered_df[col], errors='coerce') 
             
             return filtered_df
         
-        print("\nAvertissement: Les planètes TRAPPIST-1 e, f, g n'ont pas été trouvées dans les données filtrées.")
-        print("Planètes trouvées pour TRAPPIST-1 dans les données brutes (si d'autres planètes ou "
-              "paramètres existent) :") # Ligne coupée pour Pylint
+        print("\nAvertissement: Les planètes TRAPPIST-1 e, f, g n'ont pas été trouvées "
+              "dans les données filtrées.")
+        print("Planètes trouvées pour TRAPPIST-1 dans les données brutes "
+              "(si d'autres planètes ou paramètres existent) :")
         if 'pl_name' in data_df.columns:
             print(data_df['pl_name'].unique())
         return None
 
-
+# La fonction save_data_to_file est mutualisée. Gardée ici.
 def save_data_to_file(data: pd.DataFrame, filename: str, output_format: str = "json"):
     """
     Sauvegarde un DataFrame pandas dans un fichier JSON ou CSV.
@@ -111,8 +112,8 @@ def save_data_to_file(data: pd.DataFrame, filename: str, output_format: str = "j
         try:
             os.makedirs(output_dir)
             print(f"Répertoire '{output_dir}/' créé.")
-        except OSError as e:
-            print(f"Erreur lors de la création du répertoire '{output_dir}/': {e}")
+        except OSError as exc:
+            print(f"Erreur lors de la création du répertoire '{output_dir}/': {exc}")
             return
     
     filepath = os.path.join(output_dir, filename)
@@ -126,11 +127,12 @@ def save_data_to_file(data: pd.DataFrame, filename: str, output_format: str = "j
             print(f"Erreur: Format de sauvegarde non supporté: {output_format}")
             return
         
-        print(f"Données sauvegardées avec succès dans '{filepath}' (format: {output_format}).")
-    except IOError as e:
-        print(f"Erreur d'E/S lors de la sauvegarde du fichier '{filepath}': {e}")
-    except Exception as e:
-        print(f"Erreur inattendue lors de la sauvegarde du fichier '{filepath}': {e}")
+        print(f"Données sauvegardées avec succès dans '{filepath}' "
+              f"(format: {output_format}).")
+    except IOError as exc:
+        print(f"Erreur d'E/S lors de la sauvegarde du fichier '{filepath}': {exc}")
+    except Exception as exc:
+        print(f"Erreur inattendue lors de la sauvegarde du fichier '{filepath}': {exc}")
 
 
 if __name__ == "__main__":
@@ -150,4 +152,3 @@ if __name__ == "__main__":
         print("\nÉtape 1 terminée avec des problèmes : Impossible de récupérer les données des planètes TRAPPIST-1.")
 
     print("\nFin de l'Étape 1.")
-    
