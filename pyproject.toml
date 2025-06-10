@@ -8,9 +8,15 @@ readme = "README.md"
 packages = [{include = "src"}] # Indique à Poetry que votre code est dans le dossier 'src'
 
 [tool.poetry.dependencies]
-python = ">=3.10,<3.14" # Garde cette version pour une compatibilité large
+python = ">=3.11,<3.14" # MODIFIÉ : Mettre à jour la version minimale de Python à 3.11 ou plus
 requests = "^2.31.0"
 pandas = "^2.2.2"
+
+# Ajout des dépendances pour l'Étape 2
+noise = "^1.2.2"
+numpy = "^2.3.0"
+Pillow = "^11.2.1" # Pillow est la version maintenue de PIL
+matplotlib = "^3.10.3"
 
 [tool.poetry.group.dev.dependencies]
 pylint = "^3.2.2"    # Pour l'analyse de code (qualité)
