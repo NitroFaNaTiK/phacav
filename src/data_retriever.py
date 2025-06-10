@@ -5,8 +5,7 @@ Gère l'interrogation de l'API et la sauvegarde des données résultantes.
 """
 
 import os
-import json
-from io import StringIO
+from io import StringIO # Pour lire les données CSV de la réponse HTTP
 
 import requests
 import pandas as pd
@@ -37,7 +36,7 @@ class NASAExoplanetAPI:
 
             if output_format == "json":
                 return response.json()
-            if output_format == "csv": # Correction: Supprimé "el" de "elif" pour R1705
+            if output_format == "csv":
                 # Lire les données CSV directement dans un DataFrame pandas
                 return pd.read_csv(StringIO(response.text))
             
@@ -48,7 +47,6 @@ class NASAExoplanetAPI:
             print(f"Erreur lors de la requête API: {e}")
             return None
         # Le bloc 'except Exception' générique est supprimé ici car requests.exceptions.RequestException est déjà géré.
-        # Si d'autres types d'erreurs étaient attendus, ils devraient être attrapés spécifiquement.
 
     def get_trappist1_planets_data(self) -> pd.DataFrame | None:
         """
@@ -57,18 +55,20 @@ class NASAExoplanetAPI:
         """
         
         # Requête ADQL sur une seule ligne, comme recommandé par les "Best Practices" de l'API.
-        # Inclut toutes les colonnes utiles demandées par le projet : nom, hostname, distance, température étoile, rayon, masse, période, température équilibre.
+        # Inclut toutes les colonnes utiles demandées par le projet : nom, hostname, distance,
+        # température étoile, rayon, masse, période, température équilibre.
         # Le filtre 'default_flag=1' est inclus pour obtenir les solutions par défaut.
-        query = "SELECT pl_name, hostname, sy_dist, st_teff, pl_rade, pl_masse, pl_orbper, pl_eqt FROM ps WHERE hostname='TRAPPIST-1' AND default_flag=1"
+        query = ("SELECT pl_name, hostname, sy_dist, st_teff, pl_rade, pl_masse, pl_orbper, pl_eqt "
+                 "FROM ps WHERE hostname='TRAPPIST-1' AND default_flag=1")
         
-        data_df = self._make_request(query=query, output_format="csv") # Correction: Renommé 'format' en 'output_format'
+        data_df = self._make_request(query=query, output_format="csv")
         
         if data_df is None or data_df.empty:
             print("\nÉchec: Aucune donnée n'a été récupérée pour le système TRAPPIST-1 ou le DataFrame est vide.")
-            return None # Correction: Supprimé "else" pour R1705
+            return None
 
         print("\n--- DEBUG: Données brutes de TRAPPIST-1 avec la requête corrigée ---")
-        print(data_df.to_string()) # Affiche tout le DataFrame pour inspection
+        print(data_df.to_string())
         
         # Filtrer spécifiquement pour les planètes TRAPPIST-1 e, f, g, comme demandé par le projet.
         target_planets_names = ['TRAPPIST-1 e', 'TRAPPIST-1 f', 'TRAPPIST-1 g']
@@ -87,13 +87,14 @@ class NASAExoplanetAPI:
             return filtered_df
         
         print("\nAvertissement: Les planètes TRAPPIST-1 e, f, g n'ont pas été trouvées dans les données filtrées.")
-        print("Planètes trouvées pour TRAPPIST-1 dans les données brutes (si d'autres planètes ou paramètres existent) :")
+        print("Planètes trouvées pour TRAPPIST-1 dans les données brutes (si d'autres planètes ou "
+              "paramètres existent) :") # Ligne coupée pour Pylint
         if 'pl_name' in data_df.columns:
             print(data_df['pl_name'].unique())
-        return None # Correction: Supprimé "else" pour R1705
+        return None
 
 
-def save_data_to_file(data: pd.DataFrame, filename: str, output_format: str = "json"): # Correction: Renommé 'format' en 'output_format'
+def save_data_to_file(data: pd.DataFrame, filename: str, output_format: str = "json"):
     """
     Sauvegarde un DataFrame pandas dans un fichier JSON ou CSV.
     Crée le répertoire 'data/' s'il n'existe pas.
@@ -110,25 +111,25 @@ def save_data_to_file(data: pd.DataFrame, filename: str, output_format: str = "j
         try:
             os.makedirs(output_dir)
             print(f"Répertoire '{output_dir}/' créé.")
-        except OSError as e: # Plus spécifique que Exception
+        except OSError as e:
             print(f"Erreur lors de la création du répertoire '{output_dir}/': {e}")
             return
     
     filepath = os.path.join(output_dir, filename)
 
     try:
-        if output_format == "json": # Correction: Renommé 'format' en 'output_format'
+        if output_format == "json":
             data.to_json(filepath, orient="records", indent=4)
-        elif output_format == "csv": # Correction: Renommé 'format' en 'output_format'
+        elif output_format == "csv":
             data.to_csv(filepath, index=False)
         else:
-            print(f"Erreur: Format de sauvegarde non supporté: {output_format}") # Correction: Renommé 'format' en 'output_format'
+            print(f"Erreur: Format de sauvegarde non supporté: {output_format}")
             return
         
-        print(f"Données sauvegardées avec succès dans '{filepath}' (format: {output_format}).") # Correction: Renommé 'format' en 'output_format'
-    except IOError as e: # Plus spécifique que Exception pour les erreurs de fichier
+        print(f"Données sauvegardées avec succès dans '{filepath}' (format: {output_format}).")
+    except IOError as e:
         print(f"Erreur d'E/S lors de la sauvegarde du fichier '{filepath}': {e}")
-    except Exception as e: # Capture d'autres erreurs inattendues, mais plus rare
+    except Exception as e:
         print(f"Erreur inattendue lors de la sauvegarde du fichier '{filepath}': {e}")
 
 
@@ -143,9 +144,10 @@ if __name__ == "__main__":
         print(trappist1_planets_df.head().to_string())
 
         print("\n--- Sauvegarde des données ---")
-        save_data_to_file(trappist1_planets_df, "trappist1_planets.json", output_format="json") # Correction: Renommé 'format' en 'output_format'
-        save_data_to_file(trappist1_planets_df, "trappist1_planets.csv", output_format="csv") # Correction: Renommé 'format' en 'output_format'
+        save_data_to_file(trappist1_planets_df, "trappist1_planets.json", output_format="json")
+        save_data_to_file(trappist1_planets_df, "trappist1_planets.csv", output_format="csv")
     else:
         print("\nÉtape 1 terminée avec des problèmes : Impossible de récupérer les données des planètes TRAPPIST-1.")
 
     print("\nFin de l'Étape 1.")
+    
