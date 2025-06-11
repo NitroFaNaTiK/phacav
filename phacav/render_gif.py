@@ -4,9 +4,11 @@ import numpy as np
 import pyvista as pv
 from PIL import Image
 import imageio.v2 as imageio
+from phacav.utils import generate_deformed_sphere
 
 
 def load_altitude_map(path: str) -> np.ndarray:
+    """Charge une image d'altitude en niveaux de gris normalisés (0–1)."""
     img = Image.open(path).convert("L")
     array = np.array(img).astype(np.float32)
     return array / 255.0
@@ -15,28 +17,14 @@ def load_altitude_map(path: str) -> np.ndarray:
 def generate_rotating_gif(
     altitude_path: str,
     biome_path: str,
-    cloud_path: str,
+    cloud_path: str = "data/cloud_map.png",
     output_path: str = "data/planet.gif",
     n_frames: int = 60,
     fps: int = 10
-):
+) -> None:
+    """Génère un GIF animé en 3D d'une planète tournante avec textures et nuages."""
     altitudes_2d = load_altitude_map(altitude_path)
-    height, width = altitudes_2d.shape
-
-    sphere = pv.Sphere(radius=1.0, theta_resolution=width, phi_resolution=height)
-    sphere.texture_map_to_sphere(inplace=True)
-    points = sphere.points.copy()
-
-    for i, (x, y, z) in enumerate(points):
-        theta = np.arctan2(y, x)
-        phi = np.arccos(z / np.linalg.norm([x, y, z]))
-        u = int(((theta + np.pi) / (2 * np.pi)) * width) % width
-        v = int((phi / np.pi) * height) % height
-        alt = altitudes_2d[v, u]
-        norm = sphere.point_normals[i]
-        points[i] += norm * alt * 0.05
-
-    sphere.points = points
+    sphere = generate_deformed_sphere(altitudes_2d)
 
     texture_biome = pv.read_texture(biome_path)
     texture_cloud = pv.read_texture(cloud_path)
@@ -61,8 +49,7 @@ def generate_rotating_gif(
     imageio.mimsave(output_path, frames, fps=fps, loop=0)
     print(f"✅ GIF animé sauvegardé : {output_path}")
 
-    # Nettoyage propre du dossier temporaire
-    shutil.rmtree(tmp_dir)
+    shutil.rmtree(tmp_dir)  # 🔥 suppression des images temporaires
 
 
 if __name__ == "__main__":

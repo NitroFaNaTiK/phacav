@@ -19,3 +19,10 @@ score = yes
 [TYPECHECK]
 ignored-modules=numpy,matplotlib,PIL,pyvista,noise,pandas
 ignored-classes=optparse.Values,thread._local,_thread._local
+
+[DESIGN]
+max-locals=30
+max-args=10
+max-positional-arguments=10
+
+
