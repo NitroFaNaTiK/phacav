@@ -16,6 +16,7 @@ import numpy as np
 
 from phacav.data_retriever import NASAExoplanetAPI, save_data_to_file
 from phacav.generator import generate_altitude_map, generate_cloud_map
+from phacav.hydro import compute_hydrosphere_map
 from phacav.utils import load_planet_data
 from phacav.climate import (
     compute_star_luminosity,
@@ -81,6 +82,10 @@ def step3_climate():
     logger.info("Génération de la texture thermique plate")
     generate_thermal_texture(profile)
 
+def step4_hydrosphere():
+    """Étape 4 : Hydrosphère – détection des mers selon le niveau 0."""
+    logger.info("Étape 4 : Hydrosphère (zones d'eau)")
+    compute_hydrosphere_map()
 
 def step5_atmosphere():
     """Étape 5 : simulation atmosphérique – génération de la carte des vents."""
@@ -104,6 +109,7 @@ def main():
     step1_retrieve()
     step2_generate_maps()
     step3_climate()
+    step4_hydrosphere()
     step5_atmosphere()
     step7_render()
 
