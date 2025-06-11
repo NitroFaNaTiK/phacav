@@ -2,51 +2,68 @@ import numpy as np
 import pyvista as pv
 from PIL import Image
 
-def load_texture(path: str) -> pv.Texture:
-    """Charge une image comme texture PyVista"""
-    return pv.read_texture(path)
 
-def generate_elevation_from_grayscale(
-    path: str,
-    scale: float = 0.02,
-    target_points: int = 64082
-) -> np.ndarray:
-    """Crée un vecteur d'altitude adapté à la sphère"""
+def load_altitude_map(path: str) -> np.ndarray:
+    """Charge la carte d'altitude en 2D normalisée (entre 0 et 1)."""
     img = Image.open(path).convert("L")
-    resized = img.resize((1, target_points))
-    array = np.asarray(resized).astype(np.float32).flatten() / 255.0
-    return array * scale
+    array = np.array(img).astype(np.float32)
+    return array / 255.0  # normalisé
 
-def apply_texture_with_relief(
-    biome_path: str,
-    altitude_path: str,
-    cloud_path: str = None
-) -> None:
-    """Affiche une sphère avec texture des biomes, relief, et nuages"""
-    print("🌍 Création de la sphère avec biomes et relief...")
-    # Haute résolution pour éviter artefacts
-    sphere = pv.Sphere(radius=1.0, theta_resolution=512, phi_resolution=256)
-    sphere.texture_map_to_sphere(inplace=True, prevent_seam=False)  # 🔧 correction couture
 
-    # Relief basé sur la carte d'altitude
-    altitudes = generate_elevation_from_grayscale(
-        altitude_path, target_points=sphere.n_points
-    )
-    sphere.points += sphere.point_normals * altitudes[:, np.newaxis]
+def apply_texture_with_button(altitude_path: str, biome_path: str):
+    print("🌍 Génération interactive de la sphère texturée avec relief réaliste...")
 
-    # Texture des biomes
-    biome_tex = load_texture(biome_path)
+    altitudes_2d = load_altitude_map(altitude_path)
+    height, width = altitudes_2d.shape
+
+    sphere = pv.Sphere(radius=1.0, theta_resolution=width, phi_resolution=height)
+    sphere.texture_map_to_sphere(inplace=True)
+    points = sphere.points.copy()
+
+    # Coords UV = longitude (x) et latitude (y) en index image
+    # (phi, theta) correspondent à (y, x)
+    for i, (x, y, z) in enumerate(points):
+        theta = np.arctan2(y, x)
+        phi = np.arccos(z / np.linalg.norm([x, y, z]))
+
+        # map theta, phi to image coords
+        u = int(((theta + np.pi) / (2 * np.pi)) * width) % width
+        v = int((phi / np.pi) * height) % height
+
+        # altitude en ce point
+        alt = altitudes_2d[v, u]
+        norm = sphere.point_normals[i]
+        points[i] += norm * alt * 0.05
+
+    sphere.points = points
+
+    texture_biome = pv.read_texture(biome_path)
 
     plotter = pv.Plotter()
-    plotter.add_text("🌱 Biomes + Relief + Nuages", font_size=10)
-    plotter.add_mesh(sphere, texture=biome_tex)
+    actor = plotter.add_mesh(sphere, texture=texture_biome)
+    use_gist = {"value": False}
 
-    if cloud_path:
-        print("☁️ Ajout des nuages en overlay...")
-        cloud_tex = load_texture(cloud_path)
-        cloud_sphere = pv.Sphere(radius=1.01, theta_resolution=512, phi_resolution=256)
-        cloud_sphere.texture_map_to_sphere(inplace=True, prevent_seam=False)
-        plotter.add_mesh(cloud_sphere, texture=cloud_tex, opacity=0.3)
+    def toggle_texture():
+        use_gist["value"] = not use_gist["value"]
+        if use_gist["value"]:
+            actor.texture = None
+            actor.cmap = "gist_earth"
+        else:
+            actor.texture = texture_biome
+            actor.cmap = None
+        label = (
+            "🌍 Texture : gist_earth"
+            if use_gist["value"] else "🌍 Texture : biome_map"
+        )
+        plotter.add_text(label, position='upper_left',
+                         name="info", font_size=10)
+        plotter.render()
 
-    print("👁 Affichage du rendu 3D...")
+    plotter.add_checkbox_button_widget(
+        callback=lambda *_: toggle_texture(),
+        position=(10, 10),
+        size=30,
+        color_on="green"
+    )
+
     plotter.show()

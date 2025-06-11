@@ -34,7 +34,7 @@ from phacav.climate import (
 )
 from phacav.biome import generate_biome_map
 from phacav.atmosphere import simulate_convection_field, export_quiver_map
-from phacav.render import apply_texture_with_relief
+from phacav.render import apply_texture_with_button
 from phacav.utils import load_planet_data
 
 # Logger
@@ -98,6 +98,7 @@ def step5_atmosphere():
     export_quiver_map(u, v, step=32, output=f"{DATA_DIR}/wind_quiver_map.png")
     logger.info("✅ Carte vectorielle des vents générée")
 
+
 def step6_generate_biomes():
     logger.info("Étape 6 : génération des biomes")
     generate_biome_map()
@@ -106,10 +107,9 @@ def step6_generate_biomes():
 
 def step7_render():
     logger.info("Étape 7 : rendu 3D final")
-    apply_texture_with_relief(
-        biome_path=f"{DATA_DIR}/biome_map.png",
+    apply_texture_with_button(
         altitude_path=f"{DATA_DIR}/altitude_map.png",
-        cloud_path=f"{DATA_DIR}/cloud_map.png"
+        biome_path=f"{DATA_DIR}/biome_map.png"
     )
 
 
