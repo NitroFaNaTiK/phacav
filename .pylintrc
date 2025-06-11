@@ -1,0 +1,21 @@
+[MASTER]
+ignore=venv,.venv,build,dist
+extension-pkg-whitelist=
+load-plugins=
+jobs=1
+init-hook='import sys; sys.path.append("src")'
+
+[MESSAGES CONTROL]
+disable=
+    C0114,  ; missing-module-docstring
+    C0115,  ; missing-class-docstring
+    C0116,  ; missing-function-docstring
+    E0401,  ; import-error (e.g. due to CI context or virtualenv isolation)
+
+[REPORTS]
+output-format = colorized
+score = yes
+
+[TYPECHECK]
+ignored-modules=numpy,matplotlib,PIL,pyvista,noise,pandas
+ignored-classes=optparse.Values,thread._local,_thread._local
