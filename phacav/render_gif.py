@@ -1,8 +1,9 @@
 import os
+import shutil
 import numpy as np
 import pyvista as pv
 from PIL import Image
-import imageio
+import imageio.v2 as imageio
 
 
 def load_altitude_map(path: str) -> np.ndarray:
@@ -16,7 +17,8 @@ def generate_rotating_gif(
     biome_path: str,
     cloud_path: str,
     output_path: str = "data/planet.gif",
-    n_frames: int = 60
+    n_frames: int = 60,
+    fps: int = 10
 ):
     altitudes_2d = load_altitude_map(altitude_path)
     height, width = altitudes_2d.shape
@@ -39,24 +41,28 @@ def generate_rotating_gif(
     texture_biome = pv.read_texture(biome_path)
     texture_cloud = pv.read_texture(cloud_path)
 
+    tmp_dir = "data/tmp_gif"
+    os.makedirs(tmp_dir, exist_ok=True)
+    frames = []
+
     plotter = pv.Plotter(off_screen=True)
     plotter.add_mesh(sphere, texture=texture_biome)
     plotter.add_mesh(sphere.copy(), texture=texture_cloud, opacity=0.3)
-
-    os.makedirs("data/tmp_gif", exist_ok=True)
-    images = []
 
     for i in range(n_frames):
         angle = i * (360 / n_frames)
         plotter.camera_position = 'yz'
         plotter.camera.azimuth = angle
         plotter.render()
-        img_path = f"data/tmp_gif/frame_{i:03d}.png"
+        img_path = os.path.join(tmp_dir, f"frame_{i:03d}.png")
         plotter.screenshot(img_path)
-        images.append(imageio.imread(img_path))
+        frames.append(imageio.imread(img_path))
 
-    imageio.mimsave(output_path, images, duration=0.1)
+    imageio.mimsave(output_path, frames, fps=fps, loop=0)
     print(f"✅ GIF animé sauvegardé : {output_path}")
+
+    # Nettoyage propre du dossier temporaire
+    shutil.rmtree(tmp_dir)
 
 
 if __name__ == "__main__":
