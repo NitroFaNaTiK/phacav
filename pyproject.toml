@@ -23,6 +23,7 @@ imageio = "^2.37.0"
 [tool.poetry.group.dev.dependencies]
 pylint = "^3.2.2"    # Pour l'analyse de code (qualité)
 pytest = "^8.2.2"    # Pour les tests unitaires (recommandé par le projet)
+pytest-cov = "^6.1.1"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

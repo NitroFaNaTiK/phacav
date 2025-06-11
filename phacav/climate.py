@@ -4,7 +4,6 @@ climate.py – Modélisation du climat d’une planète à partir de ses donnée
 
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib import cm
 from PIL import Image
 
 # Constantes physiques
@@ -64,7 +63,7 @@ def generate_thermal_texture(
 ):
     """Génère une texture thermique 2D à partir du profil zonal (vertical)"""
     norm = (temps - temps.min()) / (temps.max() - temps.min())
-    cmap = cm.get_cmap("inferno")
+    cmap = plt.get_cmap("inferno")
     colors = (cmap(norm)[:, :3] * 255).astype(np.uint8)
     texture = np.repeat(colors[np.newaxis, :, :], width, axis=0).transpose(1, 0, 2)
     Image.fromarray(texture).save(output_path)
