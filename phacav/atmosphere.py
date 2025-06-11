@@ -1,18 +1,20 @@
-# phacav/atmosphere.py
-
 import os
 import numpy as np
 import matplotlib.pyplot as plt
 
 WIDTH = 1024
 HEIGHT = 512
+DATA_DIR = "data"
 
 
 def simulate_convection_field(
     height: int = HEIGHT,
     width: int = WIDTH
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Simule les vents de convection (Hadley, Ferrel, Polaire) + Coriolis."""
+    """
+    Simule les vents de convection (Hadley, Ferrel, Polaire) + Coriolis.
+    Retourne trois champs : u (est-ouest), v (nord-sud), et vitesse totale.
+    """
     wind_u = np.zeros((height, width))
     wind_v = np.zeros((height, width))
     wind_speed = np.zeros((height, width))
@@ -21,6 +23,7 @@ def simulate_convection_field(
         latitude_rad = (j / (height - 1)) * np.pi - (np.pi / 2)
         lat_deg = abs((j / (height - 1)) * 180 - 90)
 
+        # Zones : Hadley (0–30), Ferrel (30–60), Polaire (60–90)
         if 0 <= lat_deg < 30:
             base_u, base_v = -1.0, -np.sign(latitude_rad) * 0.2
         elif 30 <= lat_deg < 60:
@@ -28,6 +31,7 @@ def simulate_convection_field(
         else:
             base_u, base_v = -0.8, -np.sign(latitude_rad) * 0.3
 
+        # Coriolis
         coriolis = np.sin(latitude_rad) * 0.8
         lat_sign = np.sign(latitude_rad + 1e-9)
         u_final = base_u - coriolis * base_v * lat_sign
@@ -45,9 +49,12 @@ def export_quiver_map(
     u_field: np.ndarray,
     v_field: np.ndarray,
     step: int = 32,
-    output: str = "data/wind_quiver_map.png"
+    output: str = f"{DATA_DIR}/wind_quiver_map.png"
 ):
-    """Génère une carte vectorielle 2D avec flèches proportionnelles à la vitesse."""
+    """
+    Génère une carte 2D vectorielle avec flèches de vents.
+    Plus la flèche est longue, plus le vent est rapide.
+    """
     os.makedirs(os.path.dirname(output), exist_ok=True)
     height, width = u_field.shape
 
@@ -65,7 +72,7 @@ def export_quiver_map(
     v = v_field[::step, ::step]
 
     ax.quiver(
-        x, y, u, -v,
+        x, y, u, -v,  # y inversé car image top-down
         angles="xy",
         scale_units="xy",
         scale=None,

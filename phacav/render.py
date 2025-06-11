@@ -1,25 +1,14 @@
-"""
-Étape 7 – Rendu 3D avec PyVista
-Affiche une sphère avec :
-- texture thermique
-- relief basé sur la map d'altitude
-- nuages en overlay (optionnel)
-- carte des vents en overlay secondaire (optionnel)
-"""
-
+import numpy as np
 import pyvista as pv
 from PIL import Image
-import numpy as np
-
 
 def load_texture(path: str) -> pv.Texture:
     """Charge une image comme texture PyVista"""
     return pv.read_texture(path)
 
-
 def generate_elevation_from_grayscale(
     path: str,
-    scale: float = 0.01,
+    scale: float = 0.02,
     target_points: int = 64082
 ) -> np.ndarray:
     """Crée un vecteur d'altitude adapté à la sphère"""
@@ -28,47 +17,36 @@ def generate_elevation_from_grayscale(
     array = np.asarray(resized).astype(np.float32).flatten() / 255.0
     return array * scale
 
-
 def apply_texture_with_relief(
-    temp_path: str,
+    biome_path: str,
     altitude_path: str,
-    cloud_path: str = None,
-    wind_path: str = None
+    cloud_path: str = None
 ) -> None:
-    """Affiche une sphère avec texture + relief + nuages + vents"""
-    print("🌍 Création de la sphère principale...")
-    sphere = pv.Sphere(radius=1.0, theta_resolution=360, phi_resolution=180)
-    sphere.texture_map_to_sphere(inplace=True)
+    """Affiche une sphère avec texture des biomes, relief, et nuages"""
+    print("🌍 Création de la sphère avec biomes et relief...")
+    # Haute résolution pour éviter artefacts
+    sphere = pv.Sphere(radius=1.0, theta_resolution=512, phi_resolution=256)
+    sphere.texture_map_to_sphere(inplace=True, prevent_seam=False)  # 🔧 correction couture
 
-    # Charger la texture thermique
-    tex_therm = load_texture(temp_path)
-
-    # Relief
-    print("⛰ Application du relief...")
+    # Relief basé sur la carte d'altitude
     altitudes = generate_elevation_from_grayscale(
         altitude_path, target_points=sphere.n_points
     )
     sphere.points += sphere.point_normals * altitudes[:, np.newaxis]
 
+    # Texture des biomes
+    biome_tex = load_texture(biome_path)
+
     plotter = pv.Plotter()
-    plotter.add_text("Température + Relief + Vents", font_size=12)
-    plotter.add_mesh(sphere, texture=tex_therm)
+    plotter.add_text("🌱 Biomes + Relief + Nuages", font_size=10)
+    plotter.add_mesh(sphere, texture=biome_tex)
 
-    # Nuages
     if cloud_path:
-        print("☁️ Ajout des nuages...")
+        print("☁️ Ajout des nuages en overlay...")
         cloud_tex = load_texture(cloud_path)
-        clouds = pv.Sphere(radius=1.01, theta_resolution=360, phi_resolution=180)
-        clouds.texture_map_to_sphere(inplace=True)
-        plotter.add_mesh(clouds, texture=cloud_tex, opacity=0.3)
+        cloud_sphere = pv.Sphere(radius=1.01, theta_resolution=512, phi_resolution=256)
+        cloud_sphere.texture_map_to_sphere(inplace=True, prevent_seam=False)
+        plotter.add_mesh(cloud_sphere, texture=cloud_tex, opacity=0.3)
 
-    # Vents
-    if wind_path:
-        print("💨 Ajout de la carte des vents...")
-        wind_tex = load_texture(wind_path)
-        wind_sphere = pv.Sphere(radius=1.02, theta_resolution=360, phi_resolution=180)
-        wind_sphere.texture_map_to_sphere(inplace=True)
-        plotter.add_mesh(wind_sphere, texture=wind_tex, opacity=0.4)
-
-    print("👁 Affichage...")
+    print("👁 Affichage du rendu 3D...")
     plotter.show()
