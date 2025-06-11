@@ -96,7 +96,6 @@ def step7_render():
         temp_path=f"{DATA_DIR}/temp_texture.png",
         altitude_path=f"{DATA_DIR}/altitude_map.png",
         cloud_path=f"{DATA_DIR}/cloud_map.png",
-        wind_path=f"{DATA_DIR}/wind_quiver_map.png",
     )
 
 
