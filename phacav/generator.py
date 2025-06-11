@@ -52,34 +52,54 @@ def generate_fractal_perlin_altitude_map(width=WIDTH, height=HEIGHT, seed=42):
     return Image.fromarray(img_array, mode="L")
 
 
-def generate_cloud_map(width=WIDTH, height=HEIGHT) -> Image.Image:
+def generate_cloud_map(
+    width=WIDTH,
+    height=HEIGHT,
+    humid_path: str = "data/humidity_map.png",
+    altitude_path: str = "data/altitude_map.png",
+    output_path: str = "data/cloud_map.png"
+) -> Image.Image:
     """
-    Génère une carte de nuages floue, en niveaux de gris (blanc = plus dense).
-    Utilise un bruit simple, lissé, pour ressembler à des nappes de brume.
+    Génère une carte de nuages plus réaliste, influencée par l’humidité et l’altitude.
+    Blanc = plus de nuages.
     """
-    img_array = np.zeros((height, width), dtype=np.float32)
-    scale = 4.0
-    base = 1337
+    # Charger humidité et altitude (normalisées 0–1)
+    humidity = np.array(Image.open(humid_path).convert("L"), dtype=np.float32) / 255.0
+    altitude = np.array(Image.open(altitude_path).convert("L"), dtype=np.float32) / 255.0
 
+    # Générer du bruit de base (variabilité)
+    noise_layer = np.zeros((height, width), dtype=np.float32)
     for y in range(height):
         for x in range(width):
             nx = x / width
             ny = y / height
-            val = pnoise2(
-                nx * scale,
-                ny * scale,
-                octaves=3,
+            noise = pnoise2(
+                nx * 6.0,
+                ny * 6.0,
+                octaves=4,
                 persistence=0.5,
                 lacunarity=2.0,
                 repeatx=width,
                 repeaty=height,
-                base=base
+                base=999
             )
-            img_array[y, x] = val
+            noise_layer[y, x] = noise
 
-    normalized = (img_array + 0.6) * 200
-    clipped = np.clip(normalized, 0, 255).astype(np.uint8)
-    return Image.fromarray(clipped, mode="L")
+    # Combiner les trois composantes
+    # + humidité favorise les nuages
+    # + bruit ajoute de la variété
+    # - altitude les diminue
+    combined = humidity + noise_layer * 0.3 - altitude * 0.5
+
+    # Normalisation et conversion en image
+    norm = (combined - combined.min()) / (combined.max() - combined.min())
+    cloud_img = (norm * 255).astype(np.uint8)
+
+    os.makedirs("data", exist_ok=True)
+    result = Image.fromarray(cloud_img, mode="L")
+    result.save(output_path)
+    print(f"✅ Cloud map réaliste générée : {output_path}")
+    return result
 
 
 # Alias pour respecter le nom attendu dans main.py

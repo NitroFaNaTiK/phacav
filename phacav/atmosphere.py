@@ -1,62 +1,80 @@
-"""
-atmosphere.py – Simulation des vents zonaux et export en carte vectorielle (quiver map)
-"""
+# phacav/atmosphere.py
 
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Dimensions de la carte
 WIDTH = 1024
 HEIGHT = 512
 
 
-def compute_zonal_wind_field(height: int = HEIGHT) -> tuple[np.ndarray, np.ndarray]:
-    """Retourne deux matrices u_field, v_field des composantes zonales du vent."""
-    latitudes = np.linspace(90, -90, height)
-    u_field = np.zeros((height, 1))
-    v_field = np.zeros((height, 1))
+def simulate_convection_field(
+    height: int = HEIGHT,
+    width: int = WIDTH
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Simule les vents de convection (Hadley, Ferrel, Polaire) + Coriolis."""
+    wind_u = np.zeros((height, width))
+    wind_v = np.zeros((height, width))
+    wind_speed = np.zeros((height, width))
 
-    for idx, lat in enumerate(latitudes):
-        if -30 <= lat <= 30:
-            direction = 1.0
-        elif -60 <= lat < -30 or 30 < lat <= 60:
-            direction = -1.0
+    for j in range(height):
+        latitude_rad = (j / (height - 1)) * np.pi - (np.pi / 2)
+        lat_deg = abs((j / (height - 1)) * 180 - 90)
+
+        if 0 <= lat_deg < 30:
+            base_u, base_v = -1.0, -np.sign(latitude_rad) * 0.2
+        elif 30 <= lat_deg < 60:
+            base_u, base_v = 1.0, np.sign(latitude_rad) * 0.1
         else:
-            direction = 1.0
-        intensity = np.cos(np.radians(abs(lat))) ** 2
-        u_field[idx, 0] = direction * intensity
-        v_field[idx, 0] = 0.0
+            base_u, base_v = -0.8, -np.sign(latitude_rad) * 0.3
 
-    u_full = np.repeat(u_field, WIDTH, axis=1)
-    v_full = np.repeat(v_field, WIDTH, axis=1)
-    return u_full, v_full
+        coriolis = np.sin(latitude_rad) * 0.8
+        lat_sign = np.sign(latitude_rad + 1e-9)
+        u_final = base_u - coriolis * base_v * lat_sign
+        v_final = base_v + coriolis * base_u * lat_sign
+
+        norm = np.sqrt(u_final**2 + v_final**2)
+        wind_u[j, :] = u_final / norm if norm else base_u
+        wind_v[j, :] = v_final / norm if norm else 0.0
+        wind_speed[j, :] = norm
+
+    return wind_u, wind_v, wind_speed
 
 
 def export_quiver_map(
     u_field: np.ndarray,
     v_field: np.ndarray,
-    step: int = 16,
+    step: int = 32,
     output: str = "data/wind_quiver_map.png"
 ):
-    """Trace un quiver (flèches) et enregistre l'image sans axes."""
-    fig = plt.figure(frameon=False, figsize=(WIDTH / 100, HEIGHT / 100), dpi=100)
+    """Génère une carte vectorielle 2D avec flèches proportionnelles à la vitesse."""
+    os.makedirs(os.path.dirname(output), exist_ok=True)
+    height, width = u_field.shape
+
+    fig = plt.figure(figsize=(width / 100, height / 100), dpi=100)
     ax = fig.add_axes([0, 0, 1, 1], frameon=False)
-    ax.set_xlim(0, WIDTH)
-    ax.set_ylim(0, HEIGHT)
+    ax.set_xlim(0, width)
+    ax.set_ylim(0, height)
     ax.axis("off")
 
-    x_grid, y_grid = np.meshgrid(
-        np.linspace(0, WIDTH, WIDTH)[::step],
-        np.linspace(0, HEIGHT, HEIGHT)[::step]
+    x, y = np.meshgrid(
+        np.arange(0, width, step),
+        np.arange(0, height, step)
     )
-    u_subsample = u_field[::step, ::step]
-    v_subsample = v_field[::step, ::step]
+    u = u_field[::step, ::step]
+    v = v_field[::step, ::step]
 
     ax.quiver(
-        x_grid, y_grid, u_subsample, -v_subsample,
-        angles="xy", scale_units="xy", scale=1.5,
-        width=0.003, headwidth=3, headlength=4, color="navy"
+        x, y, u, -v,
+        angles="xy",
+        scale_units="xy",
+        scale=None,
+        color="navy",
+        width=0.003,
+        headwidth=3,
+        headlength=4
     )
+
     ax.invert_yaxis()
     fig.savefig(output, dpi=100)
     plt.close(fig)

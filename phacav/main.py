@@ -29,7 +29,8 @@ from phacav.climate import (
     RESOLUTION,
 )
 from phacav.humidity import generate_humidity_map
-from phacav.atmosphere import compute_zonal_wind_field, export_quiver_map
+from phacav.biome import generate_biome_map
+from phacav.atmosphere import simulate_convection_field, export_quiver_map
 from phacav.render import apply_texture_with_relief
 
 # Configuration du logger
@@ -88,15 +89,17 @@ def step4_hydrosphere():
     compute_hydrosphere_map()
 
 def step5_atmosphere():
-    """Étape 5 : simulation atmosphérique – génération de la carte des vents."""
     logger.info("Étape 5 : simulation atmosphérique (vents)")
-    u_field, v_field = compute_zonal_wind_field()
-    export_quiver_map(u_field, v_field)
+    u, v, _ = simulate_convection_field()  # ⬅️ ignore la vitesse ici
+    export_quiver_map(u, v, step=32, output=f"{DATA_DIR}/wind_quiver_map.png")
 
 def step6_0_generate_humidity():
     """Étape 6_0 : génération de la carte d'humidité à partir de l'altitude."""
     logger.info("Étape 6_0 : génération de la carte d'humidité")
     generate_humidity_map()
+
+def step6_generate_biomes():
+    generate_biome_map()
 
 def step7_render():
     """Étape 7 : rendu 3D final – affichage de la planète texturée."""
@@ -114,8 +117,9 @@ def main():
     step2_generate_maps()
     step3_climate()
     step4_hydrosphere()
-    step6_0_generate_humidity()
     step5_atmosphere()
+    step6_0_generate_humidity()
+    step6_generate_biomes()
     step7_render()
 
 
