@@ -1,21 +1,58 @@
 
 # 🌍 PHACAV — Planète Habitable Au Climat Analogue Virtuel
 
-PHACAV est un simulateur de planète habitable basé sur des données réelles d’exoplanètes (TRAPPIST-1 e, f, g) issues de l'API de la NASA.  
-Il génère une carte de température, modélise une atmosphère simplifiée (vents), puis affiche une planète 3D avec relief et textures.
+PHACAV est un simulateur de planète habitable fondé sur des données réelles d’exoplanètes (notamment **TRAPPIST-1 e**) issues de la NASA.  
+Il génère procéduralement une carte d’altitude, calcule la température, l’humidité, les vents zonaux et détermine les biomes à partir du diagramme de Whittaker. Le tout est visualisé en **3D réaliste avec relief et textures interactives**.
 
-## 🧩 Modules réalisés (étapes impaires)
+---
 
-- ✅ **Étape 1** : Récupération des données TRAPPIST-1 (via API NASA)
-- ✅ **Étape 3** : Calcul de la température globale + profil latitudinal
-- ✅ **Étape 5** : Génération de la carte des vents (modèle zonal)
-- ✅ **Étape 7** : Rendu 3D réaliste (PyVista) avec texture, relief, vent
+## 🚀 Objectifs pédagogiques
 
-## 🛠️ Technologies utilisées
+- Approfondir les concepts de simulation procédurale
+- Reproduire un pipeline scientifique complet (données → visualisation)
+- Appliquer les principes d’ingénierie logicielle (modularité, tests, CI)
 
-- `Python`, `requests`, `pandas`, `numpy`, `matplotlib`, `PIL`, `pyvista`
-- 📦 Environnement virtuel géré avec `poetry`
-- ✅ Design patterns : **Builder** (construction par étapes), **Singleton** (accès centralisé aux données)
+---
+
+## 📌 Étapes principales (pipeline validé)
+
+| Étape | Description | Statut |
+|-------|-------------|--------|
+| 1️⃣    | Récupération des données exoplanètes via API NASA | ✅ OK |
+| 2️⃣    | Génération de la carte d’altitude procédurale | ✅ OK |
+| 3️⃣    | Calcul de la température (zonal + effet d’altitude) | ✅ OK |
+| 4️⃣    | Hydrosphère & humidité (zones maritimes, nuages) | ✅ OK |
+| 5️⃣    | Simulation des vents zonaux | ✅ OK |
+| 6️⃣    | Détermination des biomes (diagramme de Whittaker) | ✅ OK |
+| 7️⃣    | Rendu 3D interactif + GIF tournant | ✅ OK |
+
+---
+
+## 🧪 Tests & Qualité
+
+- 🔍 **Pylint ≥ 9.8/10** sur tout le projet (`poetry run pylint phacav`)
+- ✅ **Plan de test détaillé** : `plan_de_test.md`
+- 🧪 **Tests automatiques** via `pytest` à venir dans `tests/`
+- 📈 Couverture prévue avec `coverage`
+
+---
+
+## 📷 Résultats visuels
+
+| 🌍 Vue 3D interactive | 🌀 Vents zonaux | 🧊 Température | 🗺️ Biomes |
+|-----------------------|----------------|----------------|-----------|
+| ![](data/planet.gif)  | ![](data/wind_map.png) | ![](data/temp_texture.png) | ![](data/biome_map.png) |
+
+---
+
+## 🛠️ Stack & outils
+
+- **Python** (3.11) · `requests`, `pandas`, `numpy`, `PIL`, `pyvista`, `matplotlib`, `imageio`
+- 🧪 `pytest` + `coverage`
+- 🐍 **Poetry** pour la gestion de l’environnement
+- ✅ Design patterns : `Builder`, `Singleton`, `Modular Pipeline`
+
+---
 
 ## 📦 Installation
 
@@ -25,7 +62,7 @@ git clone https://gitlab.esiea.fr/<utilisateur>/phacav.git
 cd phacav
 ```
 
-2. Installer les dépendances avec Poetry :
+2. Installer les dépendances :
 ```bash
 poetry install
 poetry shell
@@ -36,45 +73,51 @@ poetry shell
 python phacav/main.py
 ```
 
-## 📁 Structure du projet
+4. Générer le GIF tournant :
+```bash
+python phacav/render_gif.py
+```
+
+---
+
+## 📁 Arborescence
 
 ```
 phacav/
-├── data/                    # Images générées (température, vents, etc.)
-├── livrables/               # Diagrammes et plan de test
-├── phacav/                  # Code principal
-│   ├── main.py              # Orchestration des étapes
-│   ├── climate.py           # Étape 3
-│   ├── atmosphere.py        # Étape 5
-│   ├── render.py            # Étape 7
-├── src/
-│   └── data_retriever.py    # Étape 1
+├── data/                # Toutes les cartes générées
+├── phacav/              # Code principal (climat, biome, rendu…)
+├── src/                 # Récupération des données NASA (API)
+├── tests/               # Dossiers de tests automatiques (à compléter)
+├── livrables/           # Diagramme UML + Plan de test
 ├── README.md
 ├── pyproject.toml
 └── plan_de_test.md
 ```
 
-## ✅ Fonctionnalités validées
+---
 
-| Étape | Fonction | Statut |
-|-------|----------|--------|
-| 1     | Données API NASA | ✅ OK |
-| 3     | Température zonale | ✅ OK |
-| 5     | Vents & quiver map | ✅ OK |
-| 7     | Rendu 3D interactif | ✅ OK |
+## 📈 Suivi du projet
 
-## 🧪 Tests
+- [x] Toutes les étapes implémentées avec modularité
+- [x] Tests manuels documentés
+- [ ] Tests automatiques en cours
+- [x] UML conforme
+- [ ] Issues GitLab en cours de création
+- [x] Couverture visuelle complète
 
-- `plan_de_test.md` détaille tous les tests prévus
-- 2 tests automatiques à intégrer dans GitLab CI avec `pytest`
-
-## 📷 Résultat visuel
-
-![exemple rendu](data/temp_texture.png)
+---
 
 ## 👤 Auteurs
 
-Projet réalisé par **Roman Fernandez**  
-Encadrant : **M. Vanbutsele** – ESIEA Paris – Juin 2025
+Projet développé par **Roman Fernandez**  
+Encadrant : **M. Vanbutsele**  
+École : **ESIEA Paris — S6 – PLU3032-I**  
+📅 Juin 2025
 
 ---
+
+## 🧠 Bonus envisagés
+
+- [x] Carte des biomes avec Whittaker
+- [x] GIF animé de la planète en rotation
+- [ ] Animation interactive (bientôt)
