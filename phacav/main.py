@@ -28,7 +28,7 @@ from phacav.climate import (
     DISTANCE_M,
     RESOLUTION,
 )
-
+from phacav.humidity import generate_humidity_map
 from phacav.atmosphere import compute_zonal_wind_field, export_quiver_map
 from phacav.render import apply_texture_with_relief
 
@@ -93,6 +93,10 @@ def step5_atmosphere():
     u_field, v_field = compute_zonal_wind_field()
     export_quiver_map(u_field, v_field)
 
+def step6_0_generate_humidity():
+    """Étape 6_0 : génération de la carte d'humidité à partir de l'altitude."""
+    logger.info("Étape 6_0 : génération de la carte d'humidité")
+    generate_humidity_map()
 
 def step7_render():
     """Étape 7 : rendu 3D final – affichage de la planète texturée."""
@@ -110,6 +114,7 @@ def main():
     step2_generate_maps()
     step3_climate()
     step4_hydrosphere()
+    step6_0_generate_humidity()
     step5_atmosphere()
     step7_render()
 
