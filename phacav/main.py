@@ -109,9 +109,9 @@ def step7_render():
     logger.info("Étape 7 : rendu 3D final")
     apply_texture_with_button(
         altitude_path=f"{DATA_DIR}/altitude_map.png",
-        biome_path=f"{DATA_DIR}/biome_map.png"
+        biome_path=f"{DATA_DIR}/biome_map.png",
+        cloud_path=f"{DATA_DIR}/cloud_map.png"
     )
-
 
 def main():
     step1_retrieve()
