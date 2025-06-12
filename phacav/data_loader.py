@@ -1,9 +1,27 @@
 # file: phacav/data_loader.py
 
-import pandas as pd
+"""
+Module pour charger et valider les données des exoplanètes depuis un fichier JSON.
+"""
+
 import os
+import pandas as pd
+
 
 def load_planet_data(json_path: str) -> pd.DataFrame:
+    """
+    Charge les données planétaires depuis un fichier JSON et valide les colonnes essentielles.
+
+    Args:
+        json_path (str): Chemin du fichier JSON contenant les données
+
+    Returns:
+        pd.DataFrame: Données chargées sous forme de DataFrame
+
+    Raises:
+        FileNotFoundError: Si le fichier n'existe pas
+        ValueError: Si des colonnes essentielles sont absentes
+    """
     if not os.path.exists(json_path):
         raise FileNotFoundError(f"Fichier introuvable : {json_path}")
 
@@ -16,6 +34,8 @@ def load_planet_data(json_path: str) -> pd.DataFrame:
 
     return df
 
+
 if __name__ == "__main__":
-    df = load_planet_data("data/exoplanets_trappist.json")
-    print(df.head())
+    DATA_PATH = "data/exoplanets_trappist.json"
+    planet_data = load_planet_data(DATA_PATH)
+    print(planet_data.head())
