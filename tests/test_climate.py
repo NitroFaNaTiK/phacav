@@ -1,5 +1,6 @@
 import os
 import numpy as np
+import matplotlib
 from phacav.climate import (
     compute_star_luminosity,
     compute_global_temperature,
@@ -7,6 +8,7 @@ from phacav.climate import (
     plot_latitudinal_temperature,
     generate_thermal_texture
 )
+matplotlib.use("Agg")
 
 def test_compute_star_luminosity():
     luminosity = compute_star_luminosity(temp_k=2550, radius_solar=0.12)
