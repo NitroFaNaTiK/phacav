@@ -52,7 +52,7 @@ def generate_rotating_gif(
     shutil.rmtree(tmp_dir)  # 🔥 suppression des images temporaires
 
 
-if __name__ == "__main__":
+if __name__ == "__main__": # pragma: no cover
     generate_rotating_gif(
         altitude_path="data/altitude_map.png",
         biome_path="data/biome_map.png",

@@ -36,6 +36,8 @@ from phacav.biome import generate_biome_map
 from phacav.atmosphere import simulate_convection_field, export_quiver_map
 from phacav.render import apply_texture_with_button
 from phacav.utils import load_planet_data
+from phacav.visual2d import display_interactive_map
+
 
 # Logger
 logging.basicConfig(level=logging.INFO, format="%(levelname)s - %(message)s")
@@ -104,6 +106,13 @@ def step6_generate_biomes():
     generate_biome_map()
     logger.info("✅ Biome map générée")
 
+def step7_0_visual2d():
+    logger.info("Étape 7 : visualisation 2D interactive")
+    try:
+        display_interactive_map(f"{DATA_DIR}/biome_map.png")
+    except FileNotFoundError as exc:
+        logger.warning("❗ Visualisation 2D non affichée : %s", exc)
+
 
 def step7_render():
     logger.info("Étape 7 : rendu 3D final")
@@ -113,15 +122,18 @@ def step7_render():
         cloud_path=f"{DATA_DIR}/cloud_map.png"
     )
 
-def main():
+def main(): # pragma: no cover
     step1_retrieve()
     step2_generate_maps()
     step3_climate()
     step4_hydrosphere()
     step5_atmosphere()
     step6_generate_biomes()
+    choice = input("🔍 Voulez-vous afficher la carte en 2D ou 3D ? (2d/enter) : ").strip().lower()
+    if choice == "2d":
+        step7_0_visual2d()
+
     step7_render()
 
-
-if __name__ == "__main__":
+if __name__ == "__main__": # pragma: no cover
     main()

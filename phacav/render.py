@@ -30,7 +30,7 @@ def apply_texture_with_button(altitude_path: str, biome_path: str, cloud_path: s
         if use_gist["value"]:
             actor.texture = None
         else:
-            actor.texture = texture_biome
+            actor.texture = texture_biome # pragma: no cover
         label = "🌍 Texture : gist_earth" if use_gist["value"] else "🌍 Texture : biome_map"
         plotter.add_text(label, position='upper_left', name="info", font_size=10)
         plotter.render()

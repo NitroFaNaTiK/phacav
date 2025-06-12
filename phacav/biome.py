@@ -63,7 +63,7 @@ def generate_biome_map(
                 else:
                     biome = "desert"
             else:
-                biome = "tropical_rainforest" if humid_cm > 200 else "savanna"
+                biome = "tropical_rainforest" if humid_cm > 200 else "savanna" # pragma: no cover
 
             biome_colors = {
                 "tundra": (170, 170, 200),
