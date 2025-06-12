@@ -24,7 +24,7 @@ def display_interactive_map(image_path: str):
 
     info = ax.text(
         0.02, 0.98, "", transform=ax.transAxes, color="white",
-        fontsize=10, verticalalignment='top', bbox=dict(facecolor='black', alpha=0.5)
+        fontsize=10, verticalalignment='top', bbox={"facecolor": "black", "alpha": 0.5}
     )
 
     def on_move(event):
