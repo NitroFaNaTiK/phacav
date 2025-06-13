@@ -18,7 +18,7 @@ def load_planet_data(json_path: str, planet_name: str = "TRAPPIST-1 e") -> dict:
     raise ValueError(f"Planète {planet_name} introuvable dans {json_path}")
 
 
-def generate_deformed_sphere(altitudes_2d: np.ndarray, scale: float = 0.05) -> pv.PolyData:
+def generate_deformed_sphere(altitudes_2d: np.ndarray, scale: float = 0.1) -> pv.PolyData:
     height, width = altitudes_2d.shape
     sphere = pv.Sphere(radius=1.0, theta_resolution=width, phi_resolution=height)
     sphere.texture_map_to_sphere(inplace=True)

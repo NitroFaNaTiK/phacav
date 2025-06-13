@@ -1,7 +1,7 @@
 import numpy as np
 import pyvista as pv
 from PIL import Image
-from phacav.utils import generate_deformed_sphere  # ✅ Ajouté
+from phacav.utils import generate_deformed_sphere
 
 
 def load_altitude_map(path: str) -> np.ndarray:
@@ -14,23 +14,25 @@ def apply_texture_with_button(altitude_path: str, biome_path: str, cloud_path: s
     print("🌍 Génération interactive de la sphère texturée avec relief réaliste...")
 
     altitudes_2d = load_altitude_map(altitude_path)
-    sphere = generate_deformed_sphere(altitudes_2d)  # ✅ Corrigé
+    sphere = generate_deformed_sphere(altitudes_2d)
 
     texture_biome = pv.read_texture(biome_path)
     texture_cloud = pv.read_texture(cloud_path)
 
+    # ✅ On ajoute une sphère légèrement plus grande pour les nuages
+    height, width = altitudes_2d.shape
+    cloud_sphere = pv.Sphere(radius=1.1, theta_resolution=width, phi_resolution=height)
+    cloud_sphere.texture_map_to_sphere(inplace=True)
+
     plotter = pv.Plotter()
     actor = plotter.add_mesh(sphere, texture=texture_biome)
-    plotter.add_mesh(sphere.copy(), texture=texture_cloud, opacity=0.3)
+    plotter.add_mesh(cloud_sphere, texture=texture_cloud, opacity=0.3)
 
     use_gist = {"value": False}
 
     def toggle_texture():
         use_gist["value"] = not use_gist["value"]
-        if use_gist["value"]:
-            actor.texture = None
-        else:
-            actor.texture = texture_biome # pragma: no cover
+        actor.texture = None if use_gist["value"] else texture_biome
         label = "🌍 Texture : gist_earth" if use_gist["value"] else "🌍 Texture : biome_map"
         plotter.add_text(label, position='upper_left', name="info", font_size=10)
         plotter.render()
